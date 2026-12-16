@@ -1,0 +1,40 @@
+Complete Python Selenium Automation Installation List with Commands
+#	Software / Library	Installation command
+1	Python	Download: python.org
+2	pip	python -m ensurepip --upgrade
+3	PyCharm	Download: jetbrains.com/pycharm
+4	Google Chrome	Download: google.com/chrome
+5	Virtual Environment	python -m venv .venv
+6	Activate Virtual Environment	.venv\Scripts\activate
+7	Upgrade pip	python -m pip install --upgrade pip
+8	Selenium	python -m pip install selenium
+9	Pytest	python -m pip install pytest
+10	DDT	python -m pip install ddt
+11	Softest	python -m pip install softest
+12	Pytest HTML	python -m pip install pytest-html
+13	OpenPyXL	python -m pip install openpyxl
+14	PyYAML	python -m pip install PyYAML
+15	Requests	python -m pip install requests
+16	Allure Pytest	python -m pip install allure-pytest
+17	Pytest-xdist	python -m pip install pytest-xdist
+18	Python-dotenv	python -m pip install python-dotenv
+19	Selenium Manager	Included with Selenium 4; no separate command
+20	Logging	Built into Python; no installation
+21	OS	Built into Python; no installation
+22	JSON	Built into Python; no installation
+23	Time	Built into Python; no installation
+24	Inspect	Built into Python; no installation
+25	Requirements.txt	python -m pip freeze > requirements.txt
+26	ChromeDriver	Managed automatically by Selenium Manager; no separate installation normally
+Additional useful commands
+Purpose	Command
+Check Python	python --version
+Check pip	python -m pip --version
+List installed packages	python -m pip list
+Check dependencies	python -m pip check
+Run all tests	python -m pytest -v -s
+Run specific test	python -m pytest test_login.py -v -s
+Generate HTML report	python -m pytest -v --html=report.html --self-contained-html
+Run tests in parallel	python -m pytest -n auto
+Install requirements	python -m pip install -r requirements.txt
+Deactivate environment	deactivate
