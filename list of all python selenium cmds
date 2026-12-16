@@ -30,7 +30,7 @@ Additional useful commands
 Purpose	Command
 Check Python	python --version
 Check pip	python -m pip --version
-List installed packages	python -m pip list
+List installed packages	python -m pip list / pip list
 Check dependencies	python -m pip check
 Run all tests	python -m pytest -v -s
 Run specific test	python -m pytest test_login.py -v -s
