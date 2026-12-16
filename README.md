@@ -1,3 +1,6 @@
+Prerequisites & Installation
+
+The following software, tools, and Python libraries are required to set up and execute this Python Selenium automation framework from scratch. Follow the installation commands below to configure the development environment and install all necessary dependencies, including Selenium, Pytest, DDT, Softest, Pytest HTML, OpenPyXL, and other supporting libraries.
 <div align="center">
 # 🐍 pythonautomation
  
