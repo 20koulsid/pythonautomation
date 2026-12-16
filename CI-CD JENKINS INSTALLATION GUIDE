@@ -1,0 +1,12 @@
+# first check java version in cmd 
+java -version
+# download war jenkins file 
+# in local where the file is present copy that path and open in cmd 
+# enter the jenkins run command
+java -jar jenkins.war --httpPort=9090
+# note if 9090 port is already in use then use 8080
+# after running cmd navigate to http url 
+# in cmd there will e password generated first time in that session 
+# after navigating to localport enter paswword and proceed
+# select recomended one and after download create first admin user
+# we can skip creating user admin and proceed till dashboard is displayed 
