@@ -6,3 +6,7 @@ cd /d <project path>
 mkdir <file name>
 # store output data 
 dir > output.txt
+# save the item 
+# go to the build
+# click on cmd icon 
+# console output displays 
