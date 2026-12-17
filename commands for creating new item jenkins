@@ -1,0 +1,8 @@
+# first create a new item > freestyle project > in build select execute windows batch cmmd
+
+# in description add below things
+cd /d <project path>
+# for new directory in that project
+mkdir <file name>
+# store output data 
+dir > output.txt
