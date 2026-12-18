@@ -252,6 +252,201 @@ git remote add origin https://github.com/<username>/<repo>.git
 git branch -M main
 git push -u origin main
 ```
+<div align="center">
+
+# 🌿 Git Workflow – Areas, States & Daily Routine
+
+**How your changes move from the working directory to GitHub, and how to move them back.**
+
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![Git Bash](https://img.shields.io/badge/Git%20Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Beginner%20→%20Intermediate-blueviolet?style=for-the-badge)
+
+</div>
+
+---
+
+## 📑 Table of Contents
+
+1. [The Four Areas](#1--the-four-areas)
+2. [Moving Forward: Edit to GitHub](#2--moving-forward-edit-to-github)
+3. [Coming Back: Download and Undo](#3--coming-back-download-and-undo)
+4. [File State Flow](#4--file-state-flow)
+5. [Daily Routine](#5--daily-routine)
+6. [Quick Reference](#6--quick-reference)
+7. [Common Mistakes](#7--common-mistakes)
+8. [Key Takeaways](#-key-takeaways)
+
+---
+
+## 1. 🗺️ The Four Areas
+
+| Area | Where it lives | What it holds |
+|---|---|---|
+| **Working directory** | Your project folder | Files you edit. |
+| **Staging area (index)** | Inside `.git` | Files ready to commit. |
+| **Local repository** | The `.git` folder | Saved commits. |
+| **Remote repository** | GitHub | Commits shared with the team. |
+
+---
+
+## 2. ⬆️ Moving Forward: Edit to GitHub
+
+```mermaid
+flowchart TD
+    A["📝 Working directory<br/>edit files here"] -->|"git add login_page.py"| B["📥 Staging area<br/>index: files ready to commit"]
+    B -->|"git commit -m 'Add login test'"| C["💾 Local repository<br/>.git: saved commits"]
+    C -->|"git push origin main"| D["☁️ Remote repository<br/>GitHub: shared with team"]
+
+    style A fill:#F05032,color:#fff,stroke:#F05032
+    style D fill:#43B02A,color:#fff,stroke:#43B02A
+```
+
+| Step | Command | What happens |
+|---|---|---|
+| 1 | `git add login_page.py` | Moves the file into the staging area. |
+| 2 | `git commit -m "Add login test"` | Saves the staged changes as a commit. |
+| 3 | `git push origin main` | Uploads your commits to GitHub. |
+
+---
+
+## 3. ⬇️ Coming Back: Download and Undo
+
+```mermaid
+flowchart TD
+    A["☁️ Remote repository"] -->|"git fetch origin<br/>(download only)"| B["💾 Local repository"]
+    A -->|"git pull origin main<br/>(fetch + merge)"| B
+    B -->|"git reset --soft HEAD~1<br/>(undo last commit, keep changes staged)"| C["📥 Staging area"]
+    C -->|"git restore --staged login_page.py<br/>(unstage)"| D["📝 Working directory"]
+    D -->|"git restore login_page.py<br/>(discard edits)"| E["📄 Last committed version of the file"]
+
+    style A fill:#43B02A,color:#fff,stroke:#43B02A
+    style E fill:#E53935,color:#fff,stroke:#E53935
+```
+
+| Goal | Command | Effect |
+|---|---|---|
+| Download without merging | `git fetch origin` | Updates remote info only. Your files stay unchanged. |
+| Download and merge | `git pull origin main` | Runs `fetch` and then `merge`. |
+| Undo last commit, keep staged | `git reset --soft HEAD~1` | The commit is removed and the changes stay staged. |
+| Unstage a file | `git restore --staged login_page.py` | The file returns to the working directory with edits kept. |
+| Discard local edits | `git restore login_page.py` | The file returns to the last committed version. |
+
+> [!WARNING]
+> `git restore login_page.py` **permanently discards** your uncommitted edits, and this cannot be undone. Check with `git diff` first.
+
+> [!TIP]
+> Use `git fetch` when you want to look at what changed on GitHub before merging it into your branch.
+
+---
+
+## 4. 🔁 File State Flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Untracked : create new file
+    Untracked --> Staged : git add
+    Staged --> Committed : git commit
+    Committed --> Modified : edit a committed file
+    Modified --> Staged : git add
+```
+
+| State | Meaning |
+|---|---|
+| **Untracked** | A new file Git doesn't know about yet. |
+| **Modified** | A tracked file with edits that are not staged. |
+| **Staged** | Changes marked for the next commit. |
+| **Committed** | Changes safely stored in the local repository. |
+
+---
+
+## 5. 📅 Daily Routine
+
+```mermaid
+flowchart LR
+    A["git status"] --> B["git add ."]
+    B --> C["git commit -m 'message'"]
+    C --> D["git pull"]
+    D --> E["git push"]
+
+    style A fill:#F05032,color:#fff,stroke:#F05032
+    style E fill:#43B02A,color:#fff,stroke:#43B02A
+```
+
+```bash
+git status
+git add .
+git commit -m "message"
+git pull
+git push
+```
+
+| Step | Why |
+|---|---|
+| `git status` | See what changed before staging. |
+| `git add .` | Stage all changes. |
+| `git commit -m "message"` | Save a snapshot with a clear message. |
+| `git pull` | Bring in your teammates' latest work. |
+| `git push` | Share your commits on GitHub. |
+
+> [!NOTE]
+> Pulling after you commit can create an extra merge commit. For a cleaner history, use `git pull --rebase` instead of `git pull`.
+
+---
+
+## 6. 📘 Quick Reference
+
+| Command | Function |
+|---|---|
+| `git status` | Show tracked, staged, and untracked files. |
+| `git add <file>` | Stage a file. |
+| `git add .` | Stage all changes. |
+| `git commit -m "<message>"` | Commit staged changes. |
+| `git push origin main` | Upload commits to GitHub. |
+| `git fetch origin` | Download remote changes without merging. |
+| `git pull origin main` | Fetch and merge remote changes. |
+| `git reset --soft HEAD~1` | Undo the last commit and keep changes staged. |
+| `git restore --staged <file>` | Unstage a file. |
+| `git restore <file>` | Discard uncommitted edits. |
+| `git diff` | Show unstaged changes. |
+| `git log --oneline` | Show a compact commit history. |
+
+---
+
+## 7. ⚠️ Common Mistakes
+
+| Mistake | Better approach |
+|---|---|
+| Committing without checking `git status` | Review what is staged first. |
+| Vague messages like `fix` or `update` | Write what changed, such as `Fix login locator`. |
+| Using `git restore <file>` by accident | Run `git diff` first, because it cannot be undone. |
+| Pushing without pulling | Pull first to avoid rejected pushes and conflicts. |
+| Staging unwanted folders like `.idea/` | Add them to `.gitignore`. |
+
+---
+
+## 🎯 Key Takeaways
+
+| Concept | Purpose |
+|---|---|
+| 📝 **Working directory** | Where you edit. |
+| 📥 **Staging area** | Where you choose what goes into the next commit. |
+| 💾 **Local repository** | Where commits are saved. |
+| ☁️ **Remote repository** | Where the team shares work. |
+| ↩️ **`reset` and `restore`** | Move changes back and undo mistakes safely. |
+
+---
+
+## 🚀 Next Step
+
+Learn **branches** (`git branch`, `git checkout -b`, `git merge`) to work on features without touching `main`.
+
+<div align="center">
+
+⭐ If this helped you, consider starring the repo!
+
+</div>
 
 <div align="center">
 
