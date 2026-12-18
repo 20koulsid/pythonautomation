@@ -62,7 +62,7 @@ git push -u origin main
 ```
 
 > [!NOTE]
-> This example stages only `README.md`. To include every file in the project, use `git add .` instead.
+> This example stages only `../README.md`. To include every file in the project, use `git add .` instead.
 
 ---
 
@@ -404,7 +404,7 @@ git push -u origin main
 ```
 
 > [!NOTE]
-> This example stages only `README.md`. To include every file in the project, use `git add .` instead.
+> This example stages only `../README.md`. To include every file in the project, use `git add .` instead.
 
 ---
 
@@ -738,11 +738,11 @@ git add .
 
 | Command | Behavior |
 |---|---|
-| `git add .` | Stages all new and modified files in the current directory, **including hidden files** such as `.idea/`. |
+| `git add .` | Stages all new and modified files in the current directory, **including hidden files** such as `../../.idea`. |
 | `git add *` | Uses the shell wildcard, which **skips hidden files** (names starting with `.`). |
 
 > [!WARNING]
-> `git add .` also stages folders like `.idea/` or `__pycache__/`. Create a `.gitignore` file to exclude them:
+> `git add .` also stages folders like `../../.idea` or `__pycache__/`. Create a `.gitignore` file to exclude them:
 >
 > ```text
 > .idea/
@@ -979,7 +979,7 @@ git push
 | Vague messages like `fix` or `update` | Write what changed, such as `Fix login locator`. |
 | Using `git restore <file>` by accident | Run `git diff` first, because it cannot be undone. |
 | Pushing without pulling | Pull first to avoid rejected pushes and conflicts. |
-| Staging unwanted folders like `.idea/` | Add them to `.gitignore`. |
+| Staging unwanted folders like `../../.idea` | Add them to `.gitignore`. |
 
 ---
 
