@@ -1,4 +1,141 @@
 <div align="center">
+    <div align="center">
+
+# 🚀 Running Selenium Tests from Jenkins
+
+### Learning Notes · Day Summary
+
+*Create a job • Run pytest • Parameterize browser and environment • Use `%WORKSPACE%`*
+
+![Jenkins](https://img.shields.io/badge/Jenkins-Job-D24939?logo=jenkins&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-Execution-0A9EDC?logo=pytest&logoColor=white)
+![Type](https://img.shields.io/badge/Type-Learning%20Notes-success)
+
+</div>
+
+---
+
+> 📘 **What I learned today:** how to run my Selenium + pytest framework from **Jenkins on my local machine**, and how to make the browser and environment **selectable at build time**.
+
+## 🧭 Flow at a glance
+
+```
+Create job → Add command → Build → Parameterize (browser, url) → Use %WORKSPACE% → (Company: fetch job and run)
+```
+
+---
+
+## 1. Created a new job
+- Created a **new Jenkins job** for the test execution.
+- Opened the job's **Configure** page, where the build command is added.
+
+## 2. Pasted the directory (from Configure)
+In the job's **Configure** → build step, the first line goes to the project folder:
+```bat
+cd /d <file path>
+```
+| Part | Meaning |
+|------|---------|
+| `cd` | Change directory |
+| `/d` | Also switches the **drive** (for example from `C:` to `D:`) |
+| `<file path>` | Folder that contains the automation project |
+
+## 3. Pasted the test command
+Added the next line below the `cd` command:
+```bat
+python -m pytest -v -s --browser chrome --url beta.dazn.com --html=reportjenkins.html testcases
+```
+| Part | Meaning |
+|------|---------|
+| `python -m pytest` | Run pytest through Python |
+| `-v` | Verbose output (shows each test name and result) |
+| `-s` | Show `print()` output in the console |
+| `--browser chrome` | Custom option from `conftest.py` (which browser to open) |
+| `--url beta.dazn.com` | Custom option from `conftest.py` (which environment to test) |
+| `--html=reportjenkins.html` | Creates an HTML report file (pytest-html) |
+| `testcases` | Folder that holds the test files |
+
+## 4. Built the job
+- Clicked **Build Now**.
+- The **whole test suite was executed** from Jenkins.
+
+✅ *Result: the framework runs from Jenkins, not only from the command line.*
+
+---
+
+## 5. Parameterized the browser and URL
+**Why:** the tests must run on **multiple browsers** and **multiple environments** (stag, beta, prod), so the values should not be hard-coded.
+
+In the job **Configure** → **This project is parameterized** → **Choice Parameter**:
+
+| Parameter name | Type | Choices (examples) | Used for |
+|----------------|------|--------------------|----------|
+| `browser` | Choice | chrome, firefox, edge | Which browser runs the tests |
+| `url` | Choice | `<stag url>`, `<beta url>`, `<prod url>` | Which environment is tested |
+
+Now **Build Now** becomes **Build with Parameters**, and the values are selected from the dropdown before each run.
+
+## 6. Updated the command to use the parameters
+Replaced the fixed values with the parameter names inside `%...%`:
+```bat
+cd /d D:\dazn_automation
+python -m pytest -v -s --browser %browser% --url %url% --html=reportjenkins.html testcases
+```
+| Before | After |
+|--------|-------|
+| `--browser chrome` | `--browser %browser%` |
+| `--url beta.dazn.com` | `--url %url%` |
+
+> 💡 In Windows batch commands, Jenkins parameters are read with `%name%`. The parameter **name** must match exactly.
+
+## 7. Used a custom workspace and `%WORKSPACE%`
+Instead of typing the directory path inside the command:
+
+1. Job **Configure** → **General** → scroll down and click **Advanced**.
+2. Select **Use custom workspace**.
+3. Paste the project **path** in the **Directory** box.
+4. Go to the build step and scroll to **"See the list of available environment variables"**.
+5. Find the **`WORKSPACE`** variable there.
+6. Use it in the command with `%`.
+
+**Final command:**
+```bat
+cd %WORKSPACE%
+python -m pytest -v -s --browser %browser% --url %url% --html=reportjenkins.html testcases
+```
+**Benefit:** the path is set in **one place** (the workspace). The command no longer has a hard-coded folder, so it is easier to move or reuse.
+
+---
+
+## 🔄 How the command changed during the day
+
+| Version | Command | Limitation / improvement |
+|---------|---------|--------------------------|
+| 1 | `cd /d <path>` + `--browser chrome --url beta.dazn.com` | Fixed browser, fixed environment, path typed in command |
+| 2 | `cd /d D:\dazn_automation` + `--browser %browser% --url %url%` | Browser and environment selectable |
+| 3 | `cd %WORKSPACE%` + `--browser %browser% --url %url%` | Path comes from the workspace setting |
+
+---
+
+## 🏢 Local vs company setup
+
+| | This practice (local) | Company side |
+|---|----------------------|--------------|
+| Where the code is | On my machine (custom workspace points to the folder) | The job **fetches** the project and runs the test cases there |
+| Who runs it | Me, from my local Jenkins | The Jenkins job on the company setup |
+
+*What I did today was the brief version of running the script through Jenkins from local. In the company, the same idea applies, but the job fetches the code and executes the cases.*
+
+---
+
+## ✅ Quick summary
+1. Create a Jenkins job.
+2. `cd /d <path>` to reach the project.
+3. Run `python -m pytest ... testcases`.
+4. Build it and check the whole suite runs.
+5. Add **Choice Parameters** for `browser` and `url`.
+6. Use `%browser%` and `%url%` in the command.
+7. Use a **custom workspace** and `cd %WORKSPACE%` instead of a typed path.
 
 # 🔁 CI/CD Pipeline – Selenium + Pytest + Jenkins
 
