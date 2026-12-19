@@ -43,7 +43,7 @@ cd /d <file path>
 ## 3. Pasted the test command
 Added the next line below the `cd` command:
 ```bat
-python -m pytest -v -s --browser chrome --url beta.dazn.com --html=reportjenkins.html testcases
+python -m pytest -v -s --browser chrome --url <url> --html=reportjenkins.html testcases
 ```
 | Part | Meaning |
 |------|---------|
@@ -78,7 +78,7 @@ Now **Build Now** becomes **Build with Parameters**, and the values are selected
 ## 6. Updated the command to use the parameters
 Replaced the fixed values with the parameter names inside `%...%`:
 ```bat
-cd /d D:\dazn_automation
+cd /d <file path>
 python -m pytest -v -s --browser %browser% --url %url% --html=reportjenkins.html testcases
 ```
 | Before | After |
@@ -112,7 +112,7 @@ python -m pytest -v -s --browser %browser% --url %url% --html=reportjenkins.html
 | Version | Command | Limitation / improvement |
 |---------|---------|--------------------------|
 | 1 | `cd /d <path>` + `--browser chrome --url beta.dazn.com` | Fixed browser, fixed environment, path typed in command |
-| 2 | `cd /d D:\dazn_automation` + `--browser %browser% --url %url%` | Browser and environment selectable |
+| 2 | `cd /d <path>` + `--browser %browser% --url %url%` | Browser and environment selectable |
 | 3 | `cd %WORKSPACE%` + `--browser %browser% --url %url%` | Path comes from the workspace setting |
 
 ---
