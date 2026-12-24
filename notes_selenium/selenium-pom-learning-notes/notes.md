@@ -1,3 +1,70 @@
+1. Function scope
+ 
+```
+# conftest.py
+request.instance.driver = driver
+```
+ 
+ 
+```
+# test_welcome.py
+@pytest.fixture(autouse=True)
+def page_setup(self, setup):          # asking for setup makes it run first
+    self.welcome_page = WelcomePage(self.driver)
+```
+ 
+2. Class scope
+ 
+```
+# conftest.py
+request.cls.driver = driver
+```
+ 
+ 
+```
+# test_welcome.py
+def setup_method(self):
+    self.welcome_page = WelcomePage(self.driver)
+```
+ 
+3. Module scope
+ 
+```
+# conftest.py
+request.module.driver = driver
+```
+ 
+ 
+```
+# test_welcome.py
+def test_login(self):
+    self.welcome_page = WelcomePage(driver)   # module-level name set by the setup fixture
+```
+ 
+Here, you can access the shared driver through the module, for example `request.module.driver`, or use a module-level reference.
+ 
+4. Session scope
+ 
+```
+# conftest.py
+yield driver
+```
+ 
+ 
+```
+# test_welcome.py (plain pytest class, not softest.TestCase)
+def test_login(self, setup):
+    self.welcome_page = WelcomePage(setup)
+```
+ 
+The key distinction:
+ 
+* `request.instance` → current test method's class instance.
+* `request.cls` → current test class.
+* `request.module` → current test file.
+* `setup` fixture injection → gives the yielded driver to the test requesting it.
+ 
+Important: Module and session scopes are not automatically available as `self.driver`. You need to pass the driver to your Page Objects through fixture injection or another shared reference.
 <div align="center">
 
 # 🧪 Selenium POM Framework
