@@ -1,70 +1,107 @@
-1. Function scope
- 
-```
-# conftest.py
+<div align="center">
+
+# 🔭 Pytest Fixture Scopes
+
+### How the Selenium `driver` reaches your tests
+
+![Pytest](https://img.shields.io/badge/Pytest-Fixtures-0A9EDC?logo=pytest&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&logoColor=white)
+
+</div>
+
+---
+
+## 🗺️ At a glance
+
+| Scope | Fixture runs once per | Share the driver with | Read it in the test as |
+|-------|----------------------|-----------------------|------------------------|
+| 🟢 `function` | test method | `request.instance.driver` | `self.driver` |
+| 🔵 `class` | test class | `request.cls.driver` | `self.driver` |
+| 🟣 `module` | test file | `request.module.driver` | `driver` |
+| 🟠 `session` | whole test run | `yield driver` | `setup` |
+
+---
+
+## 🟢 1. Function scope
+*A new browser for every test.*
+
+**`conftest.py`**
+```python
 request.instance.driver = driver
 ```
- 
- 
-```
-# test_welcome.py
+
+**`test_welcome.py`**
+```python
 @pytest.fixture(autouse=True)
 def page_setup(self, setup):          # asking for setup makes it run first
     self.welcome_page = WelcomePage(self.driver)
 ```
- 
-2. Class scope
- 
-```
-# conftest.py
+
+---
+
+## 🔵 2. Class scope
+*One browser shared by all tests in a class.*
+
+**`conftest.py`**
+```python
 request.cls.driver = driver
 ```
- 
- 
-```
-# test_welcome.py
+
+**`test_welcome.py`**
+```python
 def setup_method(self):
     self.welcome_page = WelcomePage(self.driver)
 ```
- 
-3. Module scope
- 
-```
-# conftest.py
+
+---
+
+## 🟣 3. Module scope
+*One browser shared by all tests in a file.*
+
+**`conftest.py`**
+```python
 request.module.driver = driver
 ```
- 
- 
-```
-# test_welcome.py
+
+**`test_welcome.py`**
+```python
 def test_login(self):
-    self.welcome_page = WelcomePage(driver)   # module-level name set by the setup fixture
+    self.welcome_page = WelcomePage(driver)   # module-level name set by the fixture
 ```
- 
-Here, you can access the shared driver through the module, for example `request.module.driver`, or use a module-level reference.
- 
-4. Session scope
- 
-```
-# conftest.py
+
+> 💡 Access the shared driver through the module (`request.module.driver`) or a module-level reference.
+
+---
+
+## 🟠 4. Session scope
+*One browser for the whole test run.*
+
+**`conftest.py`**
+```python
 yield driver
 ```
- 
- 
-```
-# test_welcome.py (plain pytest class, not softest.TestCase)
+
+**`test_welcome.py`** (plain pytest class, not `softest.TestCase`)
+```python
 def test_login(self, setup):
     self.welcome_page = WelcomePage(setup)
 ```
- 
-The key distinction:
- 
-* `request.instance` → current test method's class instance.
-* `request.cls` → current test class.
-* `request.module` → current test file.
-* `setup` fixture injection → gives the yielded driver to the test requesting it.
- 
-Important: Module and session scopes are not automatically available as `self.driver`. You need to pass the driver to your Page Objects through fixture injection or another shared reference.
+
+---
+
+## 🔑 The key distinction
+
+| Expression | Gives you |
+|------------|-----------|
+| `request.instance` | The current test method’s class instance |
+| `request.cls` | The current test class |
+| `request.module` | The current test file |
+| `setup` as a test argument | The driver yielded by the fixture |
+
+> ⚠️ **Important:** module and session scopes are not automatically available as `self.driver`. Pass the driver to your Page Objects through fixture injection or another shared reference.
+
+> 📌 Set the matching `scope="..."` on the fixture, and apply it with `@pytest.mark.usefixtures("setup")` where the test doesn’t request it by name.
+.....................................................................................................................................................................
 <div align="center">
 
 # 🧪 Selenium POM Framework
