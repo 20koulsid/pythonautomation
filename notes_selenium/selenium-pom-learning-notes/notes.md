@@ -1,107 +1,281 @@
-<div align="center">
-
-# 🔭 Pytest Fixture Scopes
-
-### How the Selenium `driver` reaches your tests
-
-![Pytest](https://img.shields.io/badge/Pytest-Fixtures-0A9EDC?logo=pytest&logoColor=white)
-![Selenium](https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&logoColor=white)
-
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pytest Fixture Scope Notes</title><style>body{max-width:860px;margin:auto;padding:20px;font:16px/1.6 system-ui,sans-serif;color:#1f2328;background:#fff}
+pre{background:#f6f8fa;padding:12px;border-radius:8px;overflow-x:auto}pre.mermaid{background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #d0d7de;padding:6px 12px}
+.box{border-left:6px solid;border-radius:6px;padding:4px 16px;margin:16px 0}
+.caution{background:#ffebe9;border-color:#cf222e}.important{background:#f3e8ff;border-color:#8250df}
+.warning{background:#fff8c5;border-color:#bf8700}.tip{background:#dafbe1;border-color:#1a7f37}
+.note{background:#ddf4ff;border-color:#0969da}
+:root{color-scheme:dark}body{color:#e6edf3;background:#0d1117}a{color:#58a6ff}
+pre{background:#161b22}td,th{border-color:#30363d}hr{border-color:#30363d}code{color:#e6edf3}
+.caution{background:#3b1519;border-color:#f85149}.important{background:#271c3f;border-color:#a371f7}
+.warning{background:#332a0c;border-color:#d29922}.tip{background:#12301c;border-color:#3fb950}
+.note{background:#0f2942;border-color:#58a6ff}</style></head><body><div class="box important">
+<p><strong>Important notes: Pytest fixture scopes.</strong> Part 1 explains how each scope shares the driver. Part 2 applies class and function scope to the DAZN journeys.</p>
 </div>
-
----
-
-## 🗺️ At a glance
-
-| Scope | Fixture runs once per | Share the driver with | Read it in the test as |
-|-------|----------------------|-----------------------|------------------------|
-| 🟢 `function` | test method | `request.instance.driver` | `self.driver` |
-| 🔵 `class` | test class | `request.cls.driver` | `self.driver` |
-| 🟣 `module` | test file | `request.module.driver` | `driver` |
-| 🟠 `session` | whole test run | `yield driver` | `setup` |
-
----
-
-## 🟢 1. Function scope
-*A new browser for every test.*
-
-**`conftest.py`**
-```python
-request.instance.driver = driver
-```
-
-**`test_welcome.py`**
-```python
-@pytest.fixture(autouse=True)
+<div align="center">
+<h1 id="pytest-fixture-scopes">🔭 Pytest Fixture Scopes</h1>
+<h3 id="how-the-selenium-driver-reaches-your-tests">How the Selenium <code>driver</code> reaches your tests</h3>
+<p><img alt="Pytest" src="https://img.shields.io/badge/Pytest-Fixtures-0A9EDC?logo=pytest&amp;logoColor=white" />
+<img alt="Selenium" src="https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&amp;logoColor=white" /></p>
+</div>
+<hr />
+<h2 id="at-a-glance">🗺️ At a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Fixture runs once per</th>
+<th>Share the driver with</th>
+<th>Read it in the test as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 <code>function</code></td>
+<td>test method</td>
+<td><code>request.instance.driver</code></td>
+<td><code>self.driver</code></td>
+</tr>
+<tr>
+<td>🔵 <code>class</code></td>
+<td>test class</td>
+<td><code>request.cls.driver</code></td>
+<td><code>self.driver</code></td>
+</tr>
+<tr>
+<td>🟣 <code>module</code></td>
+<td>test file</td>
+<td><code>request.module.driver</code></td>
+<td><code>driver</code></td>
+</tr>
+<tr>
+<td>🟠 <code>session</code></td>
+<td>whole test run</td>
+<td><code>yield driver</code></td>
+<td><code>setup</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-function-scope">🟢 1. Function scope</h2>
+<p><em>A new browser for every test.</em></p>
+<p><strong><code>conftest.py</code></strong></p>
+<pre><code class="language-python">request.instance.driver = driver
+</code></pre>
+<p><strong><code>test_welcome.py</code></strong></p>
+<pre><code class="language-python">@pytest.fixture(autouse=True)
 def page_setup(self, setup):          # asking for setup makes it run first
     self.welcome_page = WelcomePage(self.driver)
-```
-
----
-
-## 🔵 2. Class scope
-*One browser shared by all tests in a class.*
-
-**`conftest.py`**
-```python
-request.cls.driver = driver
-```
-
-**`test_welcome.py`**
-```python
-def setup_method(self):
+</code></pre>
+<hr />
+<h2 id="2-class-scope">🔵 2. Class scope</h2>
+<p><em>One browser shared by all tests in a class.</em></p>
+<p><strong><code>conftest.py</code></strong></p>
+<pre><code class="language-python">request.cls.driver = driver
+</code></pre>
+<p><strong><code>test_welcome.py</code></strong></p>
+<pre><code class="language-python">def setup_method(self):
     self.welcome_page = WelcomePage(self.driver)
-```
-
----
-
-## 🟣 3. Module scope
-*One browser shared by all tests in a file.*
-
-**`conftest.py`**
-```python
-request.module.driver = driver
-```
-
-**`test_welcome.py`**
-```python
-def test_login(self):
+</code></pre>
+<hr />
+<h2 id="3-module-scope">🟣 3. Module scope</h2>
+<p><em>One browser shared by all tests in a file.</em></p>
+<p><strong><code>conftest.py</code></strong></p>
+<pre><code class="language-python">request.module.driver = driver
+</code></pre>
+<p><strong><code>test_welcome.py</code></strong></p>
+<pre><code class="language-python">def test_login(self):
     self.welcome_page = WelcomePage(driver)   # module-level name set by the fixture
-```
-
-> 💡 Access the shared driver through the module (`request.module.driver`) or a module-level reference.
-
----
-
-## 🟠 4. Session scope
-*One browser for the whole test run.*
-
-**`conftest.py`**
-```python
-yield driver
-```
-
-**`test_welcome.py`** (plain pytest class, not `softest.TestCase`)
-```python
-def test_login(self, setup):
+</code></pre>
+<div class="box tip">
+<p>💡 Access the shared driver through the module (<code>request.module.driver</code>) or a module-level reference.</p>
+</div>
+<hr />
+<h2 id="4-session-scope">🟠 4. Session scope</h2>
+<p><em>One browser for the whole test run.</em></p>
+<p><strong><code>conftest.py</code></strong></p>
+<pre><code class="language-python">yield driver
+</code></pre>
+<p><strong><code>test_welcome.py</code></strong> (plain pytest class, not <code>softest.TestCase</code>)</p>
+<pre><code class="language-python">def test_login(self, setup):
     self.welcome_page = WelcomePage(setup)
-```
+</code></pre>
+<hr />
+<h2 id="the-key-distinction">🔑 The key distinction</h2>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request.instance</code></td>
+<td>The current test method’s class instance</td>
+</tr>
+<tr>
+<td><code>request.cls</code></td>
+<td>The current test class</td>
+</tr>
+<tr>
+<td><code>request.module</code></td>
+<td>The current test file</td>
+</tr>
+<tr>
+<td><code>setup</code> as a test argument</td>
+<td>The driver yielded by the fixture</td>
+</tr>
+</tbody>
+</table>
+<div class="box important">
+<p>⚠️ <strong>Important:</strong> module and session scopes are not automatically available as <code>self.driver</code>. Pass the driver to your Page Objects through fixture injection or another shared reference.</p>
+</div>
+<div class="box note">
+<p>📌 Set the matching <code>scope="..."</code> on the fixture, and apply it with <code>@pytest.mark.usefixtures("setup")</code> where the test doesn’t request it by name.</p>
+</div>
+<hr />
+<div align="center">
+<h1 id="pytest-fixture-scope">🧪 Pytest Fixture Scope</h1>
+<h3 id="dazn-end-to-end-test-journeys">DAZN End-to-End Test Journeys</h3>
+<p><img alt="Pytest" src="https://img.shields.io/badge/Pytest-Fixtures-0A9EDC?logo=pytest&amp;logoColor=white" />
+<img alt="Selenium" src="https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&amp;logoColor=white" />
+<img alt="Scope" src="https://img.shields.io/badge/Recommended-Function%20Scope-success" /></p>
+</div>
+<hr />
+<h2 id="contents">📑 Contents</h2>
+<ol>
+<li><a href="#1-current-dazn-test-scenario">Current test scenario</a></li>
+<li><a href="#2-what-happens-when-using-class-scope">Using class scope</a></li>
+<li><a href="#3-continuing-with-class-scope">Continuing with class scope</a></li>
+<li><a href="#4-what-happens-when-using-function-scope">Using function scope</a></li>
+<li><a href="#5-comparison-class-scope-vs-function-scope">Comparison</a></li>
+<li><a href="#6-final-conclusion">Conclusion</a></li>
+</ol>
+<hr />
+<h2 id="1-current-dazn-test-scenario">1. Current DAZN Test Scenario</h2>
+<p>The DAZN Welcome Page contains two subscription touchpoints, <strong>Annual Tier</strong> and <strong>Monthly Tier</strong>. Each has a separate end-to-end test journey.</p>
+<h3 id="annual-tier-journey">📅 Annual Tier Journey</h3>
+<pre class="mermaid">
+flowchart LR
+    A[Welcome Page] --> B[Annual Tier] --> C[Email Page] --> D[Sign Up] --> E[Homepage] --> F([My Account])
+</pre>
 
----
+<h3 id="monthly-tier-journey">🗓️ Monthly Tier Journey</h3>
+<pre class="mermaid">
+flowchart LR
+    A[Welcome Page] --> B[Monthly Tier] --> C[Email Page] --> D[Sign Up] --> E[Homepage] --> F([My Account])
+</pre>
 
-## 🔑 The key distinction
+<hr />
+<h2 id="2-what-happens-when-using-class-scope">2. What Happens When Using Class Scope?</h2>
+<pre><code class="language-python">@pytest.fixture(scope=&quot;class&quot;)
+def setup(request):
+    ...
+    request.cls.driver = driver
+    yield driver
+</code></pre>
+<ul>
+<li>Browser initializes once for the entire test class.</li>
+<li>Annual and Monthly test cases share the same browser session.</li>
+<li>Annual journey executes first and completes at My Account.</li>
+<li>Monthly journey executes after the Annual journey.</li>
+<li>The browser may still be on the My Account page when the Monthly journey starts.</li>
+<li>The Monthly test may fail because it expects to start from the Welcome Page.</li>
+</ul>
+<div class="box caution">
+<p>⚠️ <strong>Reason:</strong> Class scope does not automatically reset browser navigation or application state between test methods.</p>
+</div>
+<hr />
+<h2 id="3-continuing-with-class-scope">3. Continuing With Class Scope</h2>
+<p>If class scope is required, explicitly navigate back to the Welcome Page before starting the next journey.</p>
+<pre><code class="language-python">def test_monthly_tier_flow(self):
+    self.driver.get(configfiles.BASE_URL)
 
-| Expression | Gives you |
-|------------|-----------|
-| `request.instance` | The current test method’s class instance |
-| `request.cls` | The current test class |
-| `request.module` | The current test file |
-| `setup` as a test argument | The driver yielded by the fixture |
-
-> ⚠️ **Important:** module and session scopes are not automatically available as `self.driver`. Pass the driver to your Page Objects through fixture injection or another shared reference.
-
-> 📌 Set the matching `scope="..."` on the fixture, and apply it with `@pytest.mark.usefixtures("setup")` where the test doesn’t request it by name.
-.....................................................................................................................................................................
+    self.welcome_page.cookie_accept()
+    self.welcome_page.scroll_to_tiers_container()
+    self.welcome_page.validate_monthly_tier_details()
+</code></pre>
+<div class="box important">
+<p>❗ <strong>Important:</strong> Navigating to the Welcome Page does not automatically clear cookies, authentication or server-side user state. Reset these separately if the next journey requires a fresh user.</p>
+</div>
+<hr />
+<h2 id="4-what-happens-when-using-function-scope">4. What Happens When Using Function Scope?</h2>
+<pre><code class="language-python">@pytest.fixture(scope=&quot;function&quot;)
+def setup(request):
+    ...
+    request.instance.driver = driver
+    yield driver
+</code></pre>
+<ul>
+<li>A new browser is initialized for every test method.</li>
+<li>Annual journey gets its own browser session.</li>
+<li>Annual journey completes and the browser closes.</li>
+<li>Monthly journey gets another fresh browser session.</li>
+<li>Both journeys start independently from the Welcome Page.</li>
+<li>There is no dependency on the previous journey's browser navigation state.</li>
+</ul>
+<div class="box tip">
+<p>💡 The browser closes after each test only if the fixture calls <code>driver.quit()</code> after <code>yield</code>.</p>
+</div>
+<hr />
+<h2 id="5-comparison-class-scope-vs-function-scope">5. Comparison: Class Scope vs Function Scope</h2>
+<table>
+<thead>
+<tr>
+<th>Behaviour</th>
+<th>🔵 Class Scope</th>
+<th>🟢 Function Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser initialization</td>
+<td>Once per test class</td>
+<td>Once per test method</td>
+</tr>
+<tr>
+<td>Browser reuse</td>
+<td>Shared between test methods</td>
+<td>New browser per test</td>
+</tr>
+<tr>
+<td>Annual and Monthly journeys</td>
+<td>Same browser</td>
+<td>Separate browsers</td>
+</tr>
+<tr>
+<td>Navigation state</td>
+<td>Can carry over</td>
+<td>Fresh browser</td>
+</tr>
+<tr>
+<td>Browser closure</td>
+<td>After class execution</td>
+<td>After each test</td>
+</tr>
+<tr>
+<td>Independent execution</td>
+<td>Requires state reset</td>
+<td>Supported at browser-session level</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-final-conclusion">6. Final Conclusion</h2>
+<div class="box tip">
+<p>✅ For the DAZN Annual and Monthly end-to-end journeys, <strong>Function Scope is preferable</strong>.</p>
+</div>
+<p>Both journeys have different execution paths and endpoints. Function scope provides a fresh browser session for each test, allowing the Annual and Monthly journeys to execute independently.</p>
+<h3 id="key-takeaway">🔑 Key takeaway</h3>
+<ul>
+<li><strong>Class Scope:</strong> One browser per test class.</li>
+<li><strong>Function Scope:</strong> One browser per test method.</li>
+</ul>
+<div class="box warning">
+<p>Fixture scope controls browser lifetime. It does not automatically reset application or server-side user state.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:true,theme:"dark"})</script></body></html>
 <div align="center">
 
 # 🧪 Selenium POM Framework
