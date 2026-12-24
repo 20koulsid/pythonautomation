@@ -245,6 +245,141 @@ Both journeys have different execution paths and endpoints. Function scope provi
 
 > [!WARNING]
 > Fixture scope controls browser lifetime. It does not automatically reset application or server-side user state.
+
+<div align="center">
+
+# 🧪 Pytest Fixture Scope
+
+### DAZN End-to-End Test Journeys
+
+![Pytest](https://img.shields.io/badge/Pytest-Fixtures-0A9EDC?logo=pytest&logoColor=white)
+![Selenium](https://img.shields.io/badge/Selenium-4-43B02A?logo=selenium&logoColor=white)
+![Scope](https://img.shields.io/badge/Recommended-Function%20Scope-success)
+
+</div>
+
+---
+
+## 📑 Contents
+
+1. [Current test scenario](#1-current-dazn-test-scenario)
+2. [Using class scope](#2-what-happens-when-using-class-scope)
+3. [Continuing with class scope](#3-continuing-with-class-scope)
+4. [Using function scope](#4-what-happens-when-using-function-scope)
+5. [Comparison](#5-comparison-class-scope-vs-function-scope)
+6. [Conclusion](#6-final-conclusion)
+
+---
+
+## 1. Current DAZN Test Scenario
+
+The DAZN Welcome Page contains two subscription touchpoints, **Annual Tier** and **Monthly Tier**. Each has a separate end-to-end test journey.
+
+### 📅 Annual Tier Journey
+
+```mermaid
+flowchart LR
+    A[Welcome Page] --> B[Annual Tier] --> C[Email Page] --> D[Sign Up] --> E[Homepage] --> F([My Account])
+```
+
+### 🗓️ Monthly Tier Journey
+
+```mermaid
+flowchart LR
+    A[Welcome Page] --> B[Monthly Tier] --> C[Email Page] --> D[Sign Up] --> E[Homepage] --> F([My Account])
+```
+
+---
+
+## 2. What Happens When Using Class Scope?
+
+```python
+@pytest.fixture(scope="class")
+def setup(request):
+    ...
+    request.cls.driver = driver
+    yield driver
+```
+
+- Browser initializes once for the entire test class.
+- Annual and Monthly test cases share the same browser session.
+- Annual journey executes first and completes at My Account.
+- Monthly journey executes after the Annual journey.
+- The browser may still be on the My Account page when the Monthly journey starts.
+- The Monthly test may fail because it expects to start from the Welcome Page.
+
+> [!CAUTION]
+> ⚠️ **Reason:** Class scope does not automatically reset browser navigation or application state between test methods.
+
+---
+
+## 3. Continuing With Class Scope
+
+If class scope is required, explicitly navigate back to the Welcome Page before starting the next journey.
+
+```python
+def test_monthly_tier_flow(self):
+    self.driver.get(configfiles.BASE_URL)
+
+    self.welcome_page.cookie_accept()
+    self.welcome_page.scroll_to_tiers_container()
+    self.welcome_page.validate_monthly_tier_details()
+```
+
+> [!IMPORTANT]
+> ❗ **Important:** Navigating to the Welcome Page does not automatically clear cookies, authentication or server-side user state. Reset these separately if the next journey requires a fresh user.
+
+---
+
+## 4. What Happens When Using Function Scope?
+
+```python
+@pytest.fixture(scope="function")
+def setup(request):
+    ...
+    request.instance.driver = driver
+    yield driver
+```
+
+- A new browser is initialized for every test method.
+- Annual journey gets its own browser session.
+- Annual journey completes and the browser closes.
+- Monthly journey gets another fresh browser session.
+- Both journeys start independently from the Welcome Page.
+- There is no dependency on the previous journey's browser navigation state.
+
+> [!TIP]
+> 💡 The browser closes after each test only if the fixture calls `driver.quit()` after `yield`.
+
+---
+
+## 5. Comparison: Class Scope vs Function Scope
+
+| Behaviour | 🔵 Class Scope | 🟢 Function Scope |
+|---|---|---|
+| Browser initialization | Once per test class | Once per test method |
+| Browser reuse | Shared between test methods | New browser per test |
+| Annual and Monthly journeys | Same browser | Separate browsers |
+| Navigation state | Can carry over | Fresh browser |
+| Browser closure | After class execution | After each test |
+| Independent execution | Requires state reset | Supported at browser-session level |
+
+---
+
+## 6. Final Conclusion
+
+> [!TIP]
+> ✅ For the DAZN Annual and Monthly end-to-end journeys, **Function Scope is preferable**.
+
+Both journeys have different execution paths and endpoints. Function scope provides a fresh browser session for each test, allowing the Annual and Monthly journeys to execute independently.
+
+### 🔑 Key takeaway
+
+- **Class Scope:** One browser per test class.
+- **Function Scope:** One browser per test method.
+
+> [!WARNING]
+> Fixture scope controls browser lifetime. It does not automatically reset application or server-side user state.
 <div align="center">
 <h1 id="pytest-fixture-scope">🧪 Pytest Fixture Scope</h1>
 <h3 id="dazn-end-to-end-test-journeys">DAZN End-to-End Test Journeys</h3>
